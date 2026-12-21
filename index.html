@@ -230,7 +230,7 @@ var S={sessions:[]},R=null,W=null,P=null,PEOPLE=[],HV=null,OTH={},gen=0,flushing
 var UI={pick:null,open:{},edit:null,del:null,ed:null,ask:null,muscle:0,mf:-1};
 var $=function(s){return document.querySelector(s)};
 function el(t,a){var e=document.createElement(t),k=Array.prototype.slice.call(arguments,2);
-for(var x in a||{}){var v=a[x];if(x.indexOf("aria-")===0){e.setAttribute(x,String(!!v));continue}if(v==null||v===false)continue;if(x==="class")e.className=v;else if(x==="value")e.value=v;else if(x.indexOf("on")===0)e.addEventListener(x.slice(2),v);else e.setAttribute(x,v===true?"":v)}
+for(var x in a||{}){var v=a[x];if(/^aria-(pressed|selected|checked)$/.test(x)){e.setAttribute(x,String(!!v));continue}if(v==null||v===false)continue;if(x==="class")e.className=v;else if(x==="value")e.value=v;else if(x.indexOf("on")===0)e.addEventListener(x.slice(2),v);else e.setAttribute(x,v===true?"":v)}
 k.forEach(function(c){if(Array.isArray(c))c.forEach(function(y){if(y!=null&&y!==false)e.append(y)});else if(c!=null&&c!==false)e.append(c)});return e}
 function fmt(n){n=Number(n);return n%1?n.toFixed(1).replace(/\.0$/,""):String(n)}
 function today(){var d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
