@@ -171,7 +171,10 @@ rd:["Una mano y una rodilla en el banco, espalda paralela al piso y neutra.","Su
 it:["Opción 1: Circuito B de la pestaña Circuitos (10-15 min).","Opción 2: 30 seg fuertes (8 de 10) y 90 seg suaves con sombra de boxeo, step-ups o mountain climbers.","Calentá 5 min suaves y terminá con 3-5 min suaves."]};
 
 /* ---------- exercise library ---------- */
-var MUS=["Pecho","Espalda","Hombros","Bíceps","Tríceps","Piernas","Glúteos e isquios","Gemelos","Core"];
+var MUS=["Pecho","Espalda","Hombros","Bíceps","Tríceps","Piernas","Glúteos e isquios","Gemelos","Core","Cardio"];
+H.ca=["Caminata en cinta inclinada, bici o remo.","Ritmo constante en zona 2: podés hablar en frases cortas pero sentís el esfuerzo al respirar.","Anotá los minutos que hiciste."];
+H.db=["Boca arriba, brazos hacia el techo y rodillas a 90°.","Bajá lento el brazo y la pierna opuestos sin despegar la zona lumbar del piso.","Volvé al centro y alterná. Si la espalda se despega, achicá el recorrido."];
+H.bd=["En cuatro apoyos, manos bajo hombros y rodillas bajo caderas.","Extendé lento el brazo y la pierna opuestos, con la cadera quieta y sin arquear la espalda.","Volvé controlado. Anotá las repeticiones de cada lado."];
 // id: [name, muscle, type(w=peso,r=reps,t=tiempo), increment kg, lo, hi, hint key]
 var LIBR={
 pp:["Press de pecho con mancuernas (banco plano)",0,"w",2,8,12,"pp"],
@@ -218,8 +221,11 @@ gs:["Gemelos sentado en máquina",7,"w",2.5,12,15],
 pl:["Plancha",8,"t",5,30,40,"pl"],
 ps:["Plancha lateral",8,"t",5,20,30,"ps"],
 lg:["Elevaciones de piernas",8,"r",0,10,15,"lg"],
-ab:["Abdominales (crunch)",8,"r",0,12,20,"ab"]};
-var LIB={};Object.keys(LIBR).forEach(function(k){var a=LIBR[k];LIB[k]={id:k,n:a[0],m:a[1],t:a[2],u:a[2]==="t"?"seg":"",inc:a[3],lo:a[4],hi:a[5],h:a[6]}});
+ab:["Abdominales (crunch)",8,"r",0,12,20,"ab"],
+db:["Dead bug",8,"r",0,12,15,"db"],
+bd:["Bird-dog (por lado)",8,"r",0,12,15,"bd"],
+ca:["Cardio moderado (caminata inclinada, bici o remo)",9,"t",5,20,30,"ca","min"]};
+var LIB={};Object.keys(LIBR).forEach(function(k){var a=LIBR[k];LIB[k]={id:k,n:a[0],m:a[1],t:a[2],u:a[7]||(a[2]==="t"?"seg":""),inc:a[3],lo:a[4],hi:a[5],h:a[6]}});
 
 /* base routine (Mica's original 4 days) — order must match the old app so old history keys map */
 var BASE=[
@@ -229,6 +235,13 @@ var BASE=[
 {n:"Día 4",s:"Tren inferior B",items:[["pr","su"],["dl","ht"],["cf"],["ab2"],["lg"]]}];
 var OLD={};BASE.forEach(function(d,di){d.items.forEach(function(it,i){OLD[di+"-"+i]=it[0];if(it[1])OLD[di+"-"+i+"a"]=it[1]})});
 function baseR(){return{v:2,mode:"days",start:today(),weeks:8,custom:[],pool:{},days:BASE.map(function(d,di){return{id:"b"+di,n:d.n,s:d.s,items:d.items.map(function(it){var x=LIB[it[0]];return{id:it[0],sets:3,lo:x.lo,hi:x.hi,rest:90,alt:it[1]||null}})}})}}
+// "Rutina de fuerza y recomposición corporal" (4 días) — [id, alt, sets, lo, hi, rest]
+var RECOMP=[
+{n:"Día 1",s:"Tren inferior + superior",items:[["pr",null,3,8,12,120],["rdl",null,3,8,12,120],["rm",null,3,10,12,75],["ht",null,3,10,12,120],["cu","cm",3,12,15,75]]},
+{n:"Día 2",s:"Tren superior + toque de pierna",items:[["pp","pi",3,8,12,90],["jl",null,3,10,12,90],["cf",null,3,10,12,75],["lt",null,3,12,15,75],["ab2",null,3,15,20,75]]},
+{n:"Día 3",s:"Cardio y core",items:[["ca",null,1,20,30,60],["pl",null,3,30,60,60],["db","lg",3,12,15,60],["bd",null,3,12,15,60]]},
+{n:"Día 4",s:"Cuerpo completo",items:[["sq",null,3,8,10,120],["pi","fo",3,10,12,75],["pr","ht",3,10,12,120],["rd","rm",3,10,12,75],["lt","tr",3,12,15,75]]}];
+function recompR(){return{v:2,mode:"days",start:today(),weeks:8,custom:[],pool:{},days:RECOMP.map(function(d,di){return{id:"r"+di,n:d.n,s:d.s,items:d.items.map(function(a){return{id:a[0],alt:a[1],sets:a[2],lo:a[3],hi:a[4],rest:a[5]}})}})}}
 function emptyR(){return{v:2,mode:"mus",start:today(),weeks:4,custom:[],pool:{},days:[]}}
 function keepR(n){var c={};(n.custom||[]).concat(R.custom||[]).forEach(function(x){c[x.id]=x});n.custom=Object.keys(c).map(function(k){return c[k]});n.wu=R.wu;n.nut=R.nut;n.start=today();return n}
 function pool(m){R.pool=R.pool||{};return R.pool[m]=R.pool[m]||[]}
@@ -439,7 +452,8 @@ v.append(el("div",{class:"sec"},"Empezar otra rutina"));
 var opts=el("div",{class:"card"});
 PEOPLE.filter(function(p){return p.id!==P.id}).forEach(function(p){opts.append(opt("cp"+p.id,"Copiar la rutina de "+p.name,"Se reemplaza tu rutina actual por una copia de la suya.",function(){api("routines?select=data&person_id=eq."+p.id).then(function(r){if(!r||!r.length){toast(p.name+" todavía no armó su rutina");return}var o=clone(r[0].data);delete o.nut;delete o.wu;R=keepR(o);saveR();UI.ask=null;render();toast("Rutina copiada")}).catch(function(){toast("Sin conexión")})}))});
 opts.append(opt("empty","Empezar de cero","Por músculos: cada día elegís qué entrenás.",function(){R=keepR(emptyR());saveR();UI.ask=null;render()}));
-opts.append(opt("base","Usar la rutina base de 4 días","Tren superior e inferior, 2 veces por semana cada uno.",function(){R=keepR(baseR());saveR();UI.ask=null;render()}));
+opts.append(opt("recomp","Rutina de fuerza y recomposición (4 días)","Fuerza, pérdida de grasa y tono: 3 días de pesas y 1 de cardio y core.",function(){R=keepR(recompR());saveR();UI.ask=null;render()}));
+opts.append(opt("base","Usar la rutina base de 4 días","Rutina de volumen: tren superior e inferior, 2 veces por semana.",function(){R=keepR(baseR());saveR();UI.ask=null;render()}));
 v.append(opts)}
 function opt(k,t,s,go){var w=el("div",{class:"exl"},el("div",{class:"t"},el("b",{style:"white-space:normal"},t),el("small",{},s)),el("button",{class:"btn ghost sm",style:"flex:none",onclick:function(){UI.ask=UI.ask===k?null:k;render()}},"Usar"));
 if(UI.ask!==k)return w;return el("div",{},w,el("div",{class:"ask",style:"margin:0 0 10px"},el("p",{},"¿Reemplazar tu rutina actual? Tu historial no se toca."),el("div",{class:"row"},el("button",{class:"btn sm",onclick:go},"Sí, reemplazar"),el("button",{class:"btn ghost sm",onclick:function(){UI.ask=null;render()}},"Cancelar"))))}
@@ -664,7 +678,7 @@ function init(){gen++;HV=null;OTH={};UI.open={};UI.edit=null;UI.pick=null;
 if(!P){render();return}
 S=lsg("gym_s_"+P.id,{sessions:[]});if(!Array.isArray(S.sessions))S={sessions:[]};S.sessions=clean(S.sessions);
 R=lsg("gym_r_"+P.id,null);W=lsg("gym_w_"+P.id,null);M=lsg("gym_m_"+P.id,[]);MD=null;
-var fresh=!R;if(!R)R=baseR();
+var fresh=!R;if(!R)R=recompR();
 render();var g=gen,pid=P.id;flush();
 api("routines?select=data&person_id=eq."+pid).then(function(r){if(g!==gen)return;
 if(r&&r.length&&!lsg("gym_rq_"+pid,0)){R=r[0].data;lss("gym_r_"+pid,R);if(!busy())render()}
